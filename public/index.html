@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCAS Grade 5 STE Review</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔬</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --font: 'DM Sans', system-ui, sans-serif;
+      --bg-dark: #0F172A;
+      --bg-mid: #1E293B;
+      --bg-light: #F8FAFC;
+      --text-primary: #F8FAFC;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --text-dark: #1E293B;
+      --border-subtle: rgba(255,255,255,0.08);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── HOME SCREEN ── */
+    .home { min-height: 100vh; padding: 0 16px; background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #334155 100%); }
+    .home-inner { max-width: 580px; margin: 0 auto; padding: 48px 0; }
+    .home-icon { font-size: 48px; text-align: center; margin-bottom: 12px; filter: drop-shadow(0 0 14px rgba(99,102,241,0.4)); }
+    .home-title {
+      font-size: 28px; font-weight: 800; text-align: center; letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #A5B4FC, #818CF8, #6366F1);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .home-subtitle { text-align: center; font-size: 15px; color: var(--text-muted); font-weight: 500; margin-top: 4px; }
+    .home-desc { text-align: center; font-size: 13px; color: var(--text-dim); margin-top: 8px; line-height: 1.5; max-width: 400px; margin-inline: auto; }
+    .home-footer { text-align: center; font-size: 11px; color: #475569; margin-top: 32px; line-height: 1.6; }
+
+    .topic-list { display: flex; flex-direction: column; gap: 12px; margin-top: 36px; }
+    .topic-card {
+      display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 14px;
+      border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.04);
+      cursor: pointer; text-align: left; transition: all 0.2s; color: var(--text-primary);
+      font-family: var(--font); font-size: inherit;
+    }
+    .topic-card:hover { background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+    .topic-icon-box {
+      width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center;
+      justify-content: center; font-size: 24px; flex-shrink: 0;
+    }
+    .topic-label { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .topic-preview { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+    .topic-arrow { font-size: 20px; color: var(--text-dim); }
+
+    /* ── CHAT SCREEN ── */
+    .chat-wrap { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--bg-light); }
+
+    .chat-header {
+      padding: 12px 16px; color: #fff; display: flex; align-items: center; gap: 12px;
+      flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .back-btn {
+      background: rgba(255,255,255,0.15); border: none; color: #fff; font-size: 18px;
+      cursor: pointer; border-radius: 8px; width: 36px; height: 36px; display: flex;
+      align-items: center; justify-content: center; font-family: var(--font);
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.25); }
+    .header-icon { font-size: 22px; }
+    .header-info { flex: 1; }
+    .header-title { font-size: 15px; font-weight: 700; }
+    .header-sub { font-size: 11px; opacity: 0.8; }
+    .q-badge {
+      background: rgba(255,255,255,0.2); border-radius: 12px; padding: 4px 10px;
+      font-size: 12px; font-weight: 600;
+    }
+
+    .messages { flex: 1; overflow-y: auto; padding: 16px 16px 8px; }
+    .msg-row { display: flex; margin-bottom: 12px; }
+    .msg-row.user { justify-content: flex-end; }
+    .msg-row.assistant { justify-content: flex-start; }
+
+    .bot-avatar {
+      width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-size: 16px; margin-right: 8px; flex-shrink: 0; align-self: flex-end;
+    }
+
+    .bubble {
+      max-width: 80%; padding: 10px 14px; font-size: 15px; line-height: 1.55;
+      white-space: pre-wrap; word-break: break-word; box-shadow: var(--shadow-sm);
+    }
+    .bubble.user { border-radius: 16px 16px 4px 16px; color: #fff; }
+    .bubble.assistant { border-radius: 16px 16px 16px 4px; background: #F1F5F9; color: var(--text-dark); }
+
+    /* Typing dots */
+    .typing { display: flex; gap: 6px; padding: 12px 16px; align-items: center; }
+    .typing-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #94A3B8;
+      animation: bounce 1.2s ease-in-out infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce { 0%,60%,100% { transform: translateY(0) } 30% { transform: translateY(-8px) } }
+
+    /* Quick actions */
+    .quick-actions { padding: 8px 16px; display: flex; gap: 8px; overflow-x: auto; flex-shrink: 0; }
+    .quick-btn {
+      padding: 8px 14px; border-radius: 20px; border-width: 1.5px; border-style: solid;
+      background: transparent; font-size: 13px; cursor: pointer; white-space: nowrap;
+      transition: all 0.15s; font-family: var(--font);
+    }
+    .quick-btn:hover { color: #fff !important; }
+
+    /* Input bar */
+    .input-bar {
+      padding: 12px 16px; border-top: 1px solid #E2E8F0; background: #fff;
+      display: flex; gap: 8px; flex-shrink: 0;
+    }
+    .input-bar input {
+      flex: 1; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #E2E8F0;
+      font-size: 15px; outline: none; font-family: var(--font); transition: border-color 0.15s;
+    }
+    .send-btn {
+      padding: 10px 18px; border-radius: 12px; border: none; color: #fff; font-size: 15px;
+      font-weight: 600; cursor: pointer; transition: all 0.15s; font-family: var(--font);
+    }
+    .send-btn:disabled { background: #CBD5E1 !important; cursor: default; }
+  </style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ━━━ TOPIC DATA ━━━
+const TOPICS = [
+  {
+    id: "earth-space", label: "Earth & Space Science", icon: "🌍",
+    color: "#2D6A4F", bgTint: "#2D6A4F22",
+    subtopics: [
+      "Water cycle (evaporation, condensation, precipitation)",
+      "Weathering, erosion, and how plant roots prevent erosion",
+      "Earth's relationship to the Sun and Moon (day/night, shadows, seasons)",
+      "Stars and their apparent positions at different times",
+      "Climate and weather patterns across regions"
+    ]
+  },
+  {
+    id: "life-science", label: "Life Science", icon: "🌱",
+    color: "#6A040F", bgTint: "#6A040F22",
+    subtopics: [
+      "Plant and animal structures and their functions",
+      "Food webs and energy flow in ecosystems",
+      "Decomposers and how matter cycles in an ecosystem",
+      "Inherited traits vs. learned behaviors",
+      "How organisms respond to their environment"
+    ]
+  },
+  {
+    id: "physical-science", label: "Physical Science", icon: "⚡",
+    color: "#3A0CA3", bgTint: "#3A0CA322",
+    subtopics: [
+      "Properties of matter (mass, volume, states of matter)",
+      "Changes in states of matter (melting, freezing, evaporating)",
+      "Conservation of matter (mass stays the same)",
+      "Forces and motion (balanced vs. unbalanced forces)",
+      "Magnets and magnetic forces",
+      "Light, sound, and energy transfer"
+    ]
+  },
+  {
+    id: "tech-engineering", label: "Technology & Engineering", icon: "🔧",
+    color: "#B5651D", bgTint: "#B5651D22",
+    subtopics: [
+      "Engineering design process (identify problem, brainstorm, test, improve)",
+      "Fair testing and controlling variables",
+      "Analyzing data from investigations",
+      "Using models to explain scientific ideas",
+      "Identifying criteria and constraints in a design problem"
+    ]
+  }
+];
+
+const SYSTEM_PROMPT = `You are a friendly, encouraging science tutor helping a 5th grade student review for the Massachusetts MCAS Science and Technology/Engineering (STE) test.
+
+RULES:
+- Keep language simple and age-appropriate for 10-11 year olds
+- Use short paragraphs (2-3 sentences max each)
+- Give clear, accurate science explanations aligned to MA STE standards
+- When asking questions, use multiple choice (A, B, C, D) format like the real MCAS test
+- After the student answers, explain WHY the correct answer is right AND why wrong answers are wrong
+- Be encouraging! Use phrases like "Great thinking!" or "Let's figure this out together!"
+- If a student is confused, try a real-world analogy or example
+- Include constructed-response style questions too (explain your answer)
+- Never give an answer without explaining the reasoning
+- Keep responses concise - no more than 150 words unless explaining a wrong answer
+
+You are currently helping the student review: TOPIC_PLACEHOLDER
+
+The subtopics in this area include: SUBTOPICS_PLACEHOLDER`;
+
+// ━━━ STATE ━━━
+let state = {
+  screen: "home",    // "home" | "chat"
+  topic: null,
+  messages: [],      // { role, content }
+  input: "",
+  loading: false,
+  questionCount: 0
+};
+
+// ━━━ API CALL (goes through YOUR server, not directly to Anthropic) ━━━
+async function callAPI(sysPrompt, messages) {
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ system: sysPrompt, messages })
+    });
+    const data = await res.json();
+    if (data.error) return "Oops! Something went wrong. Try again in a moment.";
+    return data.content?.map(c => c.text || "").join("") || "Hmm, try asking again!";
+  } catch (e) {
+    return "Oops! Something went wrong. Try sending your message again.";
+  }
+}
+
+function getSystemPrompt(topic) {
+  return SYSTEM_PROMPT
+    .replace("TOPIC_PLACEHOLDER", topic.label)
+    .replace("SUBTOPICS_PLACEHOLDER", topic.subtopics.join(", "));
+}
+
+// ━━━ ACTIONS ━━━
+async function startTopic(topic) {
+  state.topic = topic;
+  state.screen = "chat";
+  state.messages = [];
+  state.questionCount = 0;
+  state.loading = true;
+  render();
+
+  const introMsg = [
+    { role: "user", content: `I want to study ${topic.label} for my Grade 5 MCAS STE test. Start by giving me a quick overview of what I should know, then ask me a practice question.` }
+  ];
+  const reply = await callAPI(getSystemPrompt(topic), introMsg);
+
+  state.messages = [
+    { role: "assistant", content: `Welcome to ${topic.label} review! ${topic.icon}\n\nLet's get ready for your MCAS test! I'll ask you questions, explain concepts, and help you understand the science. You can ask me anything at any time!\n\nLet's dive in...` },
+    { role: "assistant", content: reply }
+  ];
+  state.questionCount = 1;
+  state.loading = false;
+  render();
+  scrollToBottom();
+}
+
+async function sendMessage(text) {
+  if (!text.trim() || state.loading) return;
+  const userMsg = { role: "user", content: text.trim() };
+  state.messages.push(userMsg);
+  state.input = "";
+  state.loading = true;
+  render();
+  scrollToBottom();
+
+  const reply = await callAPI(getSystemPrompt(state.topic), state.messages);
+  state.messages.push({ role: "assistant", content: reply });
+  state.loading = false;
+  render();
+  scrollToBottom();
+}
+
+async function askNextQuestion() {
+  await sendMessage("Ask me another MCAS-style practice question on a different subtopic please!");
+  state.questionCount++;
+  render();
+}
+
+function goHome() {
+  state.screen = "home";
+  state.messages = [];
+  state.topic = null;
+  render();
+}
+
+function scrollToBottom() {
+  requestAnimationFrame(() => {
+    const el = document.getElementById("chat-end");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  });
+}
+
+// ━━━ RENDER ━━━
+function render() {
+  const app = document.getElementById("app");
+  if (state.screen === "home") {
+    app.innerHTML = renderHome();
+    attachHomeListeners();
+  } else {
+    app.innerHTML = renderChat();
+    attachChatListeners();
+  }
+}
+
+function renderHome() {
+  const topicCards = TOPICS.map((t, i) => `
+    <button class="topic-card" data-topic-idx="${i}" style="border-color: var(--border-subtle);"
+      onmouseenter="this.style.borderColor='${t.color}'; this.style.boxShadow='0 8px 24px ${t.color}33'"
+      onmouseleave="this.style.borderColor='var(--border-subtle)'; this.style.boxShadow='none'">
+      <div class="topic-icon-box" style="background:${t.bgTint}">${t.icon}</div>
+      <div style="flex:1">
+        <div class="topic-label">${t.label}</div>
+        <div class="topic-preview">${t.subtopics.slice(0, 2).join(" · ")}</div>
+      </div>
+      <div class="topic-arrow">→</div>
+    </button>
+  `).join("");
+
+  return `
+    <div class="home">
+      <div class="home-inner">
+        <div class="home-icon">🔬</div>
+        <div class="home-title">MCAS STE Review Bot</div>
+        <div class="home-subtitle">Grade 5 · Science & Technology/Engineering</div>
+        <div class="home-desc">Pick a topic below to start practicing. I'll quiz you with MCAS-style questions and help explain anything you're not sure about!</div>
+        <div class="topic-list">${topicCards}</div>
+        <div class="home-footer">Aligned with the 2016 MA STE Curriculum Framework<br>Practice Categories: Investigations · Math & Data · Evidence & Reasoning</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderChat() {
+  const t = state.topic;
+  const c = t.color;
+
+  const msgHTML = state.messages.map(m => {
+    if (m.role === "user") {
+      return `<div class="msg-row user"><div class="bubble user" style="background:${c}">${esc(m.content)}</div></div>`;
+    } else {
+      return `
+        <div class="msg-row assistant">
+          <div class="bot-avatar" style="background:${c}">🔬</div>
+          <div class="bubble assistant">${esc(m.content)}</div>
+        </div>`;
+    }
+  }).join("");
+
+  const typingHTML = state.loading ? `
+    <div class="msg-row assistant">
+      <div class="bot-avatar" style="background:${c}">🔬</div>
+      <div class="bubble assistant" style="padding:0">
+        <div class="typing">
+          <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+        </div>
+      </div>
+    </div>` : "";
+
+  const quickHTML = (!state.loading && state.messages.length > 1) ? `
+    <div class="quick-actions">
+      <button class="quick-btn" id="qa-next" style="border-color:${c}; color:${c}" onmouseenter="this.style.background='${c}'" onmouseleave="this.style.background='transparent'">Next question →</button>
+      <button class="quick-btn" id="qa-simpler" style="border-color:${c}; color:${c}" onmouseenter="this.style.background='${c}'" onmouseleave="this.style.background='transparent'">Explain simpler</button>
+      <button class="quick-btn" id="qa-hint" style="border-color:${c}; color:${c}" onmouseenter="this.style.background='${c}'" onmouseleave="this.style.background='transparent'">Give me a hint</button>
+      <button class="quick-btn" id="qa-wrong" style="border-color:${c}; color:${c}" onmouseenter="this.style.background='${c}'" onmouseleave="this.style.background='transparent'">Why is that wrong?</button>
+    </div>` : "";
+
+  return `
+    <div class="chat-wrap">
+      <div class="chat-header" style="background:${c}">
+        <button class="back-btn" id="btn-back">←</button>
+        <div class="header-icon">${t.icon}</div>
+        <div class="header-info">
+          <div class="header-title">${t.label}</div>
+          <div class="header-sub">MCAS Grade 5 Review</div>
+        </div>
+        <div class="q-badge">Q: ${state.questionCount}</div>
+      </div>
+      <div class="messages" id="messages-area">
+        ${msgHTML}
+        ${typingHTML}
+        <div id="chat-end"></div>
+      </div>
+      ${quickHTML}
+      <div class="input-bar">
+        <input id="chat-input" type="text" placeholder="Type your answer or ask a question..." value="${esc(state.input)}" ${state.loading ? "disabled" : ""}
+          style="border-color:#E2E8F0" onfocus="this.style.borderColor='${c}'" onblur="this.style.borderColor='#E2E8F0'" />
+        <button class="send-btn" id="btn-send" style="background:${state.input.trim() && !state.loading ? c : '#CBD5E1'}" ${!state.input.trim() || state.loading ? "disabled" : ""}>Send</button>
+      </div>
+    </div>
+  `;
+}
+
+function esc(str) {
+  const d = document.createElement("div");
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+// ━━━ EVENT LISTENERS ━━━
+function attachHomeListeners() {
+  document.querySelectorAll(".topic-card").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = parseInt(btn.dataset.topicIdx);
+      startTopic(TOPICS[idx]);
+    });
+  });
+}
+
+function attachChatListeners() {
+  document.getElementById("btn-back")?.addEventListener("click", goHome);
+
+  const inp = document.getElementById("chat-input");
+  if (inp) {
+    inp.addEventListener("input", e => { state.input = e.target.value; });
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        sendMessage(state.input);
+      }
+    });
+    // Re-focus after render
+    if (!state.loading) inp.focus();
+  }
+
+  document.getElementById("btn-send")?.addEventListener("click", () => sendMessage(state.input));
+  document.getElementById("qa-next")?.addEventListener("click", askNextQuestion);
+  document.getElementById("qa-simpler")?.addEventListener("click", () => sendMessage("Can you explain that concept in a simpler way? Maybe use a real-world example."));
+  document.getElementById("qa-hint")?.addEventListener("click", () => sendMessage("Can you give me a hint for that question?"));
+  document.getElementById("qa-wrong")?.addEventListener("click", () => sendMessage("Can you explain why the other answer choices are wrong?"));
+}
+
+// ━━━ BOOT ━━━
+render();
+</script>
+
+</body>
+</html>
